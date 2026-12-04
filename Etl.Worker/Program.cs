@@ -37,6 +37,7 @@ builder.Services.AddTransient<IDataLoader<EncuestaInterna>, DataLoader<EncuestaI
 builder.Services.AddTransient<IDataLoader<ResenaWeb>, DataLoader<ResenaWeb>>();
 builder.Services.AddTransient<IDataLoader<ComentarioSocial>, DataLoader<ComentarioSocial>>();
 builder.Services.AddTransient<ICargadorDimensiones, CargadorDimensiones>();
+builder.Services.AddTransient<ICargadorFacts, CargadorFacts>();
 
 builder.Services.AddTransient<OrquestadorExtraccion>();
 builder.Services.AddHostedService<ServicioExtraccion>();

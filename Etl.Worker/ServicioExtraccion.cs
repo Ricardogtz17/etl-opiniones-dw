@@ -32,6 +32,7 @@ namespace Etl.Worker
             {
                 do
                 {
+                    //Extraccion
                     using var scope = _fabricaScopes.CreateScope();
                     var orquestador = scope.ServiceProvider.GetRequiredService<OrquestadorExtraccion>();
                     var resultados = await orquestador.EjecutarAsync(stoppingToken);
@@ -45,6 +46,7 @@ namespace Etl.Worker
                             _logger.LogError("{Fuente}: FALLÓ ({Error})", r.Fuente, r.Error);
                     }
 
+                    //Dimensiones
                     var cargador = scope.ServiceProvider.GetRequiredService<ICargadorDimensiones>();
                     try
                     {
@@ -55,6 +57,21 @@ namespace Etl.Worker
                     catch (Exception ex) when (ex is not OperationCanceledException)
                     {
                         _logger.LogError(ex, "Fallo la carga de dimensiones");
+                    }
+
+                    //Facts
+                    var cargadorFacts = scope.ServiceProvider.GetRequiredService<ICargadorFacts>();
+                    try
+                    {
+                        var facts = await cargadorFacts.CargarAsync(stoppingToken);
+                        foreach (var f in facts)
+                            _logger.LogInformation(
+                                "Fact {Fuente}: {Unicas} únicas, {Nuevas} nuevas, {Total} en fact, {Rechazadas} rechazadas",
+                                f.Fuente, f.UnicasEnStaging, f.Nuevas, f.TotalEnFact, f.Rechazadas);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        _logger.LogError(ex, "Fallo la carga de facts");
                     }
 
                     if (intervaloMinutos <= 0) break;
@@ -69,6 +86,8 @@ namespace Etl.Worker
 
             if (intervaloMinutos <= 0)
                 _ciclo.StopApplication();
+
+
         }
     }
     
